@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMARTUP — интернет-магазин новых оригинальных смартфонов</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F5F5F7;
+      color: #1D1D1F;
+    }
+
+    /* Фирменный логотип SMARTUP — яркие синие округлые буквы на чистом фоне */
+    .smartup-logo-text {
+      font-family: 'Comic Neue', 'Fredoka', cursive, sans-serif;
+      font-weight: 700;
+      color: #0038FF;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .smartup-btn-primary {
+      background: linear-gradient(135deg, #0038FF 0%, #0026B8 100%);
+      transition: all 0.2s ease;
+    }
+    .smartup-btn-primary:hover {
+      background: linear-gradient(135deg, #1A4DFF 0%, #0033E6 100%);
+      box-shadow: 0 8px 20px rgba(0, 56, 255, 0.25);
+    }
+    .smartup-btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#0038FF] selection:text-white">
+
+  <!-- =====================================================================
+       ШАПКА САЙТА (ЛОГОТИП SMARTUP, ПОИСК, ИЗБРАННОЕ, КОРЗИНА, ЛИЧНЫЙ КАБИНЕТ)
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/80">
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 sm:h-[74px] flex items-center justify-between gap-4">
+      <!-- Логотип SMARTUP -->
+      <button
+        type="button"
+        onclick="switchView('catalog'); selectTab('all');"
+        class="flex items-center focus:outline-none group shrink-0"
+        aria-label="SMARTUP на главную"
+      >
+        <span class="smartup-logo-text text-[28px] sm:text-[34px] transition-transform duration-200 group-hover:scale-[1.03]">
+          SMARTUP
+        </span>
+      </button>
+
+      <!-- Поисковая строка (десктоп) -->
+      <div class="relative flex-1 max-w-lg hidden md:block">
+        <svg class="w-4 h-4 text-neutral-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          id="searchInputDesktop"
+          type="text"
+          oninput="handleSearch(this.value)"
+          placeholder="Поиск смартфона: iPhone 17 Pro, Galaxy S25 Ultra, Pixel 9..."
+          class="w-full pl-11 pr-9 py-2.5 rounded-full bg-[#F5F5F7] text-[14px] text-neutral-900 placeholder:text-neutral-400 border border-transparent focus:border-[#0038FF]/40 focus:bg-white focus:outline-none transition-all"
+        />
+        <button
+          id="clearSearchBtn"
+          type="button"
+          onclick="clearSearch()"
+          class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-black text-sm"
+          title="Очистить поиск"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Навигационные иконки справа -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Избранное -->
+        <button
+          type="button"
+          onclick="switchView('wishlist')"
+          id="navBtnWishlist"
+          class="relative flex items-center gap-2 px-3 py-2 rounded-full hover:bg-[#F5F5F7] text-neutral-800 transition-colors"
+          title="Избранное"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span class="hidden lg:inline text-[13px] font-semibold">Избранное</span>
+          <span
+            id="wishlistBadge"
+            class="hidden min-w-[19px] h-[19px] px-1 rounded-full bg-[#0038FF] text-white text-[11px] font-bold flex items-center justify-center"
+          >0</span>
+        </button>
+
+        <!-- Корзина -->
+        <button
+          type="button"
+          onclick="openCartDrawer()"
+          id="navBtnCart"
+          class="relative flex items-center gap-2 px-3 py-2 rounded-full hover:bg-[#F5F5F7] text-neutral-800 transition-colors"
+          title="Корзина"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="hidden lg:inline text-[13px] font-semibold">Корзина</span>
+          <span
+            id="cartBadge"
+            class="hidden min-w-[19px] h-[19px] px-1 rounded-full bg-[#0038FF] text-white text-[11px] font-bold flex items-center justify-center"
+          >0</span>
+        </button>
+
+        <!-- Личный кабинет -->
+        <button
+          type="button"
+          onclick="switchView('account')"
+          id="navBtnAccount"
+          class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#F5F5F7] hover:bg-neutral-200/80 text-neutral-900 transition-colors"
+          title="Личный кабинет"
+        >
+          <span id="accountStatusDot" class="hidden w-2 h-2 rounded-full bg-emerald-500"></span>
+          <svg class="w-5 h-5 text-[#0038FF]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span id="accountNavLabel" class="text-[13px] font-semibold">Кабинет</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Мобильный поиск -->
+    <div class="px-4 pb-3 md:hidden">
+      <div class="relative">
+        <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          id="searchInputMobile"
+          type="text"
+          oninput="handleSearch(this.value)"
+          placeholder="Найти новый смартфон..."
+          class="w-full pl-10 pr-4 py-2 rounded-full bg-[#F5F5F7] text-[14px] text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+        />
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       ОСНОВНОЙ КОНТЕНТ ПРИЛОЖЕНИЯ
+       ===================================================================== -->
+  <main class="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================
+         РАЗДЕЛ 1: КАТАЛОГ НОВЫХ СМАРТФОНОВ (ГЛАВНАЯ СТРАНИЦА)
+         =================================================================== -->
+    <section id="viewCatalog" class="space-y-8 animate-fade-up">
+      <!-- Приветственный баннер SMARTUP -->
+      <div class="bg-white rounded-[28px] p-6 sm:p-10 shadow-[0_6px_30px_rgba(0,0,0,0.04)] flex flex-col lg:flex-row items-center justify-between gap-8 overflow-hidden relative">
+        <div class="max-w-xl text-center lg:text-left z-10">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0038FF]/10 text-[#0038FF] text-[12px] font-bold mb-4">
+            <span>✦</span>
+            <span>Только новые запечатанные смартфоны • Гарантия 12 месяцев</span>
+          </div>
+          <h1 class="text-[28px] sm:text-[40px] font-extrabold text-neutral-900 leading-[1.12] tracking-tight">
+            Новые флагманы <span class="text-[#0038FF]">Apple, Samsung</span> и Android в SmartUP
+          </h1>
+          <p class="text-[15px] sm:text-[16px] text-neutral-500 mt-3.5 leading-relaxed">
+            Оригинальные смартфоны в заводской упаковке с проверкой серийного номера, официальной гарантией и быстрой онлайн-доставкой до двери.
+          </p>
+          <div class="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+            <button
+              type="button"
+              onclick="selectTab('apple'); document.getElementById('tabsAnchor').scrollIntoView({ behavior: 'smooth' });"
+              class="smartup-btn-primary px-6 py-3 rounded-xl text-white text-[14px] font-bold"
+            >
+              Apple iPhone
+            </button>
+            <button
+              type="button"
+              onclick="selectTab('samsung'); document.getElementById('tabsAnchor').scrollIntoView({ behavior: 'smooth' });"
+              class="px-6 py-3 rounded-xl bg-[#F5F5F7] hover:bg-neutral-200/80 text-neutral-900 text-[14px] font-bold transition-colors"
+            >
+              Samsung Galaxy
+            </button>
+            <button
+              type="button"
+              onclick="selectTab('promo'); document.getElementById('tabsAnchor').scrollIntoView({ behavior: 'smooth' });"
+              class="px-5 py-3 rounded-xl bg-[#F5F5F7] hover:bg-neutral-200/80 text-[#0038FF] text-[14px] font-bold transition-colors"
+            >
+              Акции %
+            </button>
+          </div>
+        </div>
+
+        <!-- Витрина из 3 актуальных новинок в баннере -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 w-full max-w-md lg:max-w-lg shrink-0">
+          <div
+            onclick="openProductModal('iphone-17-pro-max')"
+            class="cursor-pointer bg-[#F8F8FA] hover:bg-[#0038FF]/[0.04] rounded-2xl p-3 text-center transition-all group border border-neutral-100"
+          >
+            <div class="h-28 sm:h-36 flex items-center justify-center">
+              <img
+                src="https://www.jumpplus.com/cdn/shop/files/IMG-18057121_m_jpeg_1.jpg?v=1765493850&width=1445"
+                alt="iPhone 17 Pro Max"
+                onerror="handleImgFallback(this, 'iPhone 17 Pro Max', '#E86A24')"
+                class="max-h-full w-auto object-contain mix-blend-multiply group-hover:scale-105 transition-transform"
+              />
+            </div>
+            <div class="text-[12px] font-bold text-neutral-900 mt-2 truncate">iPhone 17 Pro Max</div>
+            <div class="text-[11px] font-semibold text-[#0038FF]">от 124 990 ₽</div>
+          </div>
+
+          <div
+            onclick="openProductModal('iphone-16-pro-max')"
+            class="cursor-pointer bg-[#F8F8FA] hover:bg-[#0038FF]/[0.04] rounded-2xl p-3 text-center transition-all group border border-neutral-100"
+          >
+            <div class="h-28 sm:h-36 flex items-center justify-center">
+              <img
+                src="https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-iphone-16-pro-deserttitanium-202509?wid=1144&hei=1144&fmt=jpeg&qlt=90&.v=V1BDbkFTZDNiSWFzd0lpYlliN2cvZTZIUGYvM2JScm1uaGJxbjk5TnBqYVBRajAzVCttZ3FzRFNrWnIwWG12L0ZEQ3pMRG1TTDF6QzdJSC9OSmxGWXpNZGEwYVUyTzcvZlg1UkxwTzJQS1dpbFozWUxKOTZ0bW8zTVNvS0RYQXA"
+                alt="iPhone 16 Pro Max"
+                onerror="handleImgFallback(this, 'iPhone 16 Pro Max', '#C7B299')"
+                class="max-h-full w-auto object-contain mix-blend-multiply group-hover:scale-105 transition-transform"
+              />
+            </div>
+            <div class="text-[12px] font-bold text-neutral-900 mt-2 truncate">iPhone 16 Pro Max</div>
+            <div class="text-[11px] font-semibold text-[#0038FF]">от 109 990 ₽</div>
+          </div>
+
+          <div
+            onclick="openProductModal('galaxy-s25-ultra')"
+            class="cursor-pointer bg-[#F8F8FA] hover:bg-[#0038FF]/[0.04] rounded-2xl p-3 text-center transition-all group border border-neutral-100"
+          >
+            <div class="h-28 sm:h-36 flex items-center justify-center">
+              <img
+                src="https://images.samsung.com/is/image/samsung/p6pim/ru/2501/gallery/ru-galaxy-s25-s938-sm-s938bztgcau-thumb-544702446?$344_344_PNG$"
+                alt="Galaxy S25 Ultra"
+                onerror="handleImgFallback(this, 'Galaxy S25 Ultra', '#8C8B88')"
+                class="max-h-full w-auto object-contain mix-blend-multiply group-hover:scale-105 transition-transform"
+              />
+            </div>
+            <div class="text-[12px] font-bold text-neutral-900 mt-2 truncate">Galaxy S25 Ultra</div>
+            <div class="text-[11px] font-semibold text-[#0038FF]">от 104 990 ₽</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Вкладки категорий смартфонов -->
+      <div id="tabsAnchor" class="space-y-4">
+        <div id="categoryTabsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Вкладки рендерятся из JS -->
+        </div>
+
+        <!-- Панель фильтров: бренд, память, максимальная цена и сортировка -->
+        <div class="bg-white rounded-[20px] p-4 shadow-[0_2px_14px_rgba(0,0,0,0.03)] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Фильтр по бренду -->
+            <select
+              id="brandFilterSelect"
+              onchange="handleFilterChange()"
+              class="px-3.5 py-2 rounded-xl bg-[#F5F5F7] text-[13px] font-semibold text-neutral-800 focus:outline-none focus:ring-2 focus:ring-[#0038FF]/30 cursor-pointer"
+            >
+              <option value="all">Все бренды</option>
+              <option value="Apple">Apple</option>
+              <option value="Samsung">Samsung</option>
+              <option value="Google">Google</option>
+              <option value="Xiaomi">Xiaomi</option>
+              <option value="Nothing">Nothing</option>
+            </select>
+
+            <!-- Фильтр по объёму памяти -->
+            <select
+              id="memoryFilterSelect"
+              onchange="handleFilterChange()"
+              class="px-3.5 py-2 rounded-xl bg-[#F5F5F7] text-[13px] font-semibold text-neutral-800 focus:outline-none focus:ring-2 focus:ring-[#0038FF]/30 cursor-pointer"
+            >
+              <option value="all">Любая память</option>
+              <option value="128 ГБ">128 ГБ</option>
+              <option value="256 ГБ">256 ГБ</option>
+              <option value="512 ГБ">512 ГБ</option>
+              <option value="1 ТБ">1 ТБ</option>
+            </select>
+
+            <!-- Фильтр по максимальной цене -->
+            <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#F5F5F7]">
+              <span class="text-[12px] text-neutral-500 font-medium">Цена до:</span>
+              <input
+                id="maxPriceRange"
+                type="range"
+                min="35000"
+                max="160000"
+                step="5000"
+                value="160000"
+                oninput="updateMaxPriceLabel(this.value); handleFilterChange();"
+                class="w-24 sm:w-32 accent-[#0038FF] cursor-pointer"
+              />
+              <span id="maxPriceLabel" class="text-[12px] font-bold text-[#0038FF] min-w-[74px]">160 000 ₽</span>
+            </div>
+
+            <button
+              id="resetFiltersBtn"
+              type="button"
+              onclick="resetFilters()"
+              class="hidden px-3 py-2 rounded-xl text-[12px] font-semibold text-neutral-500 hover:text-[#0038FF] transition-colors"
+            >
+              Сбросить фильтры
+            </button>
+          </div>
+
+          <!-- Сортировка -->
+          <div class="flex items-center gap-2">
+            <span class="text-[12px] text-neutral-400 hidden sm:inline">Сортировка:</span>
+            <select
+              id="sortSelect"
+              onchange="renderCatalog()"
+              class="px-3.5 py-2 rounded-xl bg-[#F5F5F7] text-[13px] font-semibold text-neutral-800 focus:outline-none focus:ring-2 focus:ring-[#0038FF]/30 cursor-pointer"
+            >
+              <option value="popular">По популярности</option>
+              <option value="price-asc">Сначала дешевле</option>
+              <option value="price-desc">Сначала дороже</option>
+              <option value="discount">По размеру скидки</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Сетка карточек смартфонов -->
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- Карточки рендерятся из JS -->
+      </div>
+
+      <!-- Пустое состояние при фильтрации/поиске -->
+      <div id="emptySearchState" class="hidden bg-white rounded-[24px] p-12 text-center shadow-sm">
+        <div class="text-4xl mb-3">📱</div>
+        <h3 class="text-[19px] font-bold text-neutral-900">Смартфоны по выбранным параметрам не найдены</h3>
+        <p class="text-[14px] text-neutral-500 mt-1">Попробуйте изменить запрос, увеличить максимальную цену или сбросить фильтры.</p>
+        <button
+          type="button"
+          onclick="resetFilters(); clearSearch(); selectTab('all');"
+          class="mt-5 smartup-btn-primary px-6 py-2.5 rounded-xl text-white text-[14px] font-semibold"
+        >
+          Показать все смартфоны
+        </button>
+      </div>
+
+      <!-- Преимущества онлайн-магазина SMARTUP -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+        <div class="bg-white rounded-[22px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+          <div class="w-11 h-11 rounded-2xl bg-[#0038FF]/10 text-[#0038FF] flex items-center justify-center font-bold text-lg mb-3.5">
+            📦
+          </div>
+          <h3 class="text-[16px] font-bold text-neutral-900">Заводская пломба</h3>
+          <p class="text-[13px] text-neutral-500 mt-1 leading-relaxed">
+            Все смартфоны абсолютно новые, неактивированные, в запечатанных оригинальных коробках.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-[22px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+          <div class="w-11 h-11 rounded-2xl bg-[#0038FF]/10 text-[#0038FF] flex items-center justify-center font-bold text-lg mb-3.5">
+            🛡️
+          </div>
+          <h3 class="text-[16px] font-bold text-neutral-900">Гарантия 12 месяцев</h3>
+          <p class="text-[13px] text-neutral-500 mt-1 leading-relaxed">
+            Официальное гарантийное обслуживание SmartUP с первого дня активации устройства.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-[22px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+          <div class="w-11 h-11 rounded-2xl bg-[#0038FF]/10 text-[#0038FF] flex items-center justify-center font-bold text-lg mb-3.5">
+            🚚
+          </div>
+          <h3 class="text-[16px] font-bold text-neutral-900">Бесплатная доставка</h3>
+          <p class="text-[13px] text-neutral-500 mt-1 leading-relaxed">
+            Бесплатная курьерская доставка до двери или застрахованная отправка СДЭК от 50 000 ₽.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-[22px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+          <div class="w-11 h-11 rounded-2xl bg-[#0038FF]/10 text-[#0038FF] flex items-center justify-center font-bold text-lg mb-3.5">
+            💬
+          </div>
+          <h3 class="text-[16px] font-bold text-neutral-900">Онлайн-консьерж</h3>
+          <p class="text-[13px] text-neutral-500 mt-1 leading-relaxed">
+            Поможем подобрать модель и перенести данные со старого смартфона в Telegram @smartup_store.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         РАЗДЕЛ 2: ИЗБРАННОЕ
+         =================================================================== -->
+    <section id="viewWishlist" class="hidden space-y-6 animate-fade-up">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 class="text-[26px] sm:text-[30px] font-extrabold text-neutral-900 tracking-tight">
+            Избранные смартфоны
+          </h2>
+          <p class="text-[14px] text-neutral-500 mt-0.5">Сохраняйте понравившиеся модели для быстрого заказа</p>
+        </div>
+        <button
+          type="button"
+          onclick="switchView('catalog')"
+          class="px-4 py-2 rounded-xl bg-white border border-neutral-200 text-[13px] font-semibold hover:bg-neutral-100 transition-colors"
+        >
+          ← Вернуться в каталог
+        </button>
+      </div>
+
+      <div id="wishlistGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+      <div id="emptyWishlistState" class="hidden bg-white rounded-[24px] p-12 text-center shadow-sm">
+        <div class="text-4xl mb-3">🤍</div>
+        <h3 class="text-[19px] font-bold text-neutral-900">В избранном пока пусто</h3>
+        <p class="text-[14px] text-neutral-500 mt-1">Нажмите на сердечко в карточке любого телефона, чтобы сохранить его здесь.</p>
+        <button
+          type="button"
+          onclick="switchView('catalog')"
+          class="mt-5 smartup-btn-primary px-6 py-2.5 rounded-xl text-white text-[14px] font-semibold"
+        >
+          Перейти к выбору телефонов
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         РАЗДЕЛ 3: ЛИЧНЫЙ КАБИНЕТ ПОЛЬЗОВАТЕЛЯ (ВХОД, РЕГИСТРАЦИЯ, ПРОФИЛЬ, ЗАКАЗЫ, ИЗБРАННОЕ)
+         =================================================================== -->
+    <section id="viewAccount" class="hidden space-y-6 animate-fade-up">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <h2 class="text-[26px] sm:text-[30px] font-extrabold text-neutral-900 tracking-tight">
+          Личный кабинет <span class="smartup-logo-text text-[26px] sm:text-[30px] ml-1">SMARTUP</span>
+        </h2>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="switchView('catalog')"
+            class="px-4 py-2 rounded-xl bg-white border border-neutral-200 text-[13px] font-semibold hover:bg-neutral-100 transition-colors"
+          >
+            ← В каталог
+          </button>
+          <button
+            id="logoutBtn"
+            type="button"
+            onclick="logoutUser()"
+            class="hidden px-4 py-2 rounded-xl bg-white border border-red-200 text-[13px] font-semibold text-red-600 hover:bg-red-50 transition-colors"
+          >
+            Выйти
+          </button>
+        </div>
+      </div>
+
+      <!-- Форма Входа / Регистрации -->
+      <div id="authBlock" class="max-w-md mx-auto bg-white rounded-[26px] p-7 sm:p-8 shadow-sm">
+        <div class="flex items-center justify-center gap-2 mb-6 bg-[#F5F5F7] p-1 rounded-full">
+          <button
+            id="authTabLogin"
+            type="button"
+            onclick="setAuthMode('login')"
+            class="flex-1 py-2 rounded-full text-[13px] font-bold bg-[#0038FF] text-white transition-all"
+          >
+            Вход
+          </button>
+          <button
+            id="authTabRegister"
+            type="button"
+            onclick="setAuthMode('register')"
+            class="flex-1 py-2 rounded-full text-[13px] font-bold text-neutral-600 hover:text-black transition-all"
+          >
+            Регистрация
+          </button>
+        </div>
+
+        <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+          <div id="authNameGroup" class="hidden">
+            <label class="block text-[12px] font-semibold text-neutral-600 mb-1">Ваше имя *</label>
+            <input
+              id="authNameInput"
+              type="text"
+              placeholder="Александр Смирнов"
+              class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0038FF]/30"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[12px] font-semibold text-neutral-600 mb-1">Email *</label>
+            <input
+              id="authEmailInput"
+              type="email"
+              required
+              placeholder="alex@smartup-store.ru"
+              class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0038FF]/30"
+            />
+          </div>
+
+          <div id="authPhoneGroup" class="hidden">
+            <label class="block text-[12px] font-semibold text-neutral-600 mb-1">Телефон или Telegram</label>
+            <input
+              id="authPhoneInput"
+              type="text"
+              placeholder="+7 (999) 123-45-67 или @username"
+              class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0038FF]/30"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[12px] font-semibold text-neutral-600 mb-1">Пароль *</label>
+            <input
+              id="authPasswordInput"
+              type="password"
+              required
+              minlength="4"
+              placeholder="Минимум 4 символа"
+              class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#0038FF]/30"
+            />
+          </div>
+
+          <p id="authErrorText" class="hidden text-[12px] text-red-600 font-medium text-center"></p>
+
+          <button
+            id="authSubmitBtn"
+            type="submit"
+            class="w-full py-3 rounded-xl smartup-btn-primary text-white text-[14px] font-bold"
+          >
+            Войти в кабинет
+          </button>
+        </form>
+      </div>
+
+      <!-- Профиль авторизованного пользователя -->
+      <div id="profileBlock" class="hidden space-y-5">
+        <!-- Внутренние вкладки ЛК -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            id="lkTabProfile"
+            onclick="switchAccountSubtab('profile')"
+            class="px-5 py-2 rounded-full text-[13px] font-bold bg-[#0038FF] text-white transition-all"
+          >
+            Профиль
+          </button>
+          <button
+            type="button"
+            id="lkTabOrders"
+            onclick="switchAccountSubtab('orders')"
+            class="px-5 py-2 rounded-full text-[13px] font-bold bg-white text-neutral-700 hover:bg-neutral-200/70 transition-all"
+          >
+            Мои заказы (<span id="lkOrdersTabCount">0</span>)
+          </button>
+          <button
+            type="button"
+            id="lkTabFavorites"
+            onclick="switchAccountSubtab('favorites')"
+            class="px-5 py-2 rounded-full text-[13px] font-bold bg-white text-neutral-700 hover:bg-neutral-200/70 transition-all"
+          >
+            Избранное (<span id="lkFavTabCount">0</span>)
+          </button>
+        </div>
+
+        <!-- Подвкладка 1: Профиль -->
+        <div id="lkPanelProfile" class="bg-white rounded-[24px] p-6 sm:p-8 shadow-sm max-w-2xl space-y-5">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-[#0038FF] text-white flex items-center justify-center text-xl font-extrabold">
+              <span id="profileAvatarLetter">U</span>
+            </div>
+            <div>
+              <h3 id="profileDisplayName" class="text-[19px] font-bold text-neutral-900">Покупатель SmartUP</h3>
+              <p id="profileDisplayEmail" class="text-[13px] text-neutral-500">user@smartup-store.ru</p>
+            </div>
+          </div>
+
+          <form onsubmit="saveProfileChanges(event)" class="space-y-4 pt-4 border-t border-neutral-100">
+            <div>
+              <label class="block text-[12px] font-semibold text-neutral-500 mb-1">Имя и фамилия</label>
+              <input
+                id="profileEditName"
+                type="text"
+                required
+                class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-[14px] font-medium focus:outline-none focus:ring-2 focus:ring-[#0038FF]/30"
+              />
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-neutral-500 mb-1">Email</label>
+              <input
+                id="profileEditEmail"
+                type="email"
+                required
+                class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-[14px] font-medium focus:outline-none focus:ring-2 focus:ring-[#0038FF]/30"
+              />
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-neutral-500 mb-1">Телефон / Telegram для доставки</label>
+              <input
+                id="profileEditPhone"
+                type="text"
+                placeholder="+7 (999) 123-45-67 или @username"
+                class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-[14px] font-medium focus:outline-none focus:ring-2 focus:ring-[#0038FF]/30"
+              />
+            </div>
+            <button
+              type="submit"
+              class="px-6 py-2.5 rounded-xl smartup-btn-primary text-white text-[14px] font-bold"
+            >
+              Сохранить данные профиля
+            </button>
+          </form>
+        </div>
+
+        <!-- Подвкладка 2: Мои заказы -->
+        <div id="lkPanelOrders" class="hidden bg-white rounded-[24px] p-6 sm:p-8 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[19px] font-bold text-neutral-900">История заказов</h3>
+            <span class="px-3 py-1 rounded-full bg-[#0038FF]/10 text-[#0038FF] text-[12px] font-bold">
+              Гарантия 12 мес. на все покупки
+            </span>
+          </div>
+          <div id="userOrdersContainer" class="space-y-3.5"></div>
+        </div>
+
+        <!-- Подвкладка 3: Избранное в ЛК -->
+        <div id="lkPanelFavorites" class="hidden space-y-4">
+          <div id="lkFavoritesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+          <div id="lkEmptyFavorites" class="hidden bg-white rounded-[24px] p-10 text-center shadow-sm">
+            <p class="text-[14px] text-neutral-500">У вас пока нет избранных смартфонов.</p>
+            <button
+              type="button"
+              onclick="switchView('catalog')"
+              class="mt-4 smartup-btn-primary px-5 py-2.5 rounded-xl text-white text-[13px] font-semibold"
+            >
+              Перейти в каталог
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       ВЫДВИЖНАЯ ПАНЕЛЬ КОРЗИНЫ (CART DRAWER) + ОФОРМЛЕНИЕ ОНЛАЙН-ЗАКАЗА
+       ===================================================================== -->
+  <div
+    id="cartBackdrop"
+    onclick="closeCartDrawer()"
+    class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs transition-opacity"
+  ></div>
+
+  <aside
+    id="cartDrawer"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-[460px] bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col"
+  >
+    <!-- Шапка корзины -->
+    <div class="px-6 py-4 border-b border-neutral-100 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <h3 class="text-[19px] font-extrabold text-neutral-900">Корзина</h3>
+        <span id="drawerCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#0038FF]/10 text-[#0038FF] text-[12px] font-bold">0 шт.</span>
+      </div>
+      <button
+        type="button"
+        onclick="closeCartDrawer()"
+        class="w-9 h-9 rounded-full bg-[#F5F5F7] hover:bg-neutral-200 flex items-center justify-center text-neutral-700"
+        title="Закрыть корзину"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Прогресс-бар бесплатной доставки от 50 000 ₽ -->
+    <div class="px-6 py-3 bg-[#F8F9FF] border-b border-neutral-100">
+      <div class="flex items-center justify-between text-[12px] font-semibold mb-1.5">
+        <span id="freeShippingText" class="text-neutral-700">До бесплатной доставки: 50 000 ₽</span>
+        <span class="text-[#0038FF]">от 50 000 ₽</span>
+      </div>
+      <div class="w-full h-2 rounded-full bg-neutral-200/80 overflow-hidden">
+        <div id="freeShippingBar" class="h-full bg-[#0038FF] rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Содержимое корзины -->
+    <div id="cartDrawerBody" class="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+      <!-- Список товаров и форма заказа рендерятся из JS -->
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       МОДАЛЬНОЕ ОКНО ПОДРОБНОГО ПРОСМОТРА СМАРТФОНА (QUICK VIEW)
+       ===================================================================== -->
+  <div
+    id="productModal"
+    class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+    onclick="if (event.target === this) closeProductModal();"
+  >
+    <div id="productModalContent" class="bg-white rounded-[28px] max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative my-auto">
+      <!-- Контент рендерится из JS -->
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ФУТЕР (ЛОГОТИП SMARTUP, НАВИГАЦИЯ, ОНЛАЙН-КОНТАКТЫ БЕЗ АДРЕСА)
+       ===================================================================== -->
+  <footer class="bg-white border-t border-neutral-200/80 mt-14">
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-10">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-neutral-100">
+        <div class="space-y-3">
+          <span class="smartup-logo-text text-[28px]">SMARTUP</span>
+          <p class="text-[13px] text-neutral-500 leading-relaxed">
+            Онлайн-магазин новых оригинальных смартфонов Apple, Samsung, Google и Xiaomi в запечатанной упаковке с гарантией 12 месяцев.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-[14px] font-bold text-neutral-900 mb-3">Каталог смартфонов</h4>
+          <ul class="space-y-2 text-[13px] text-neutral-500">
+            <li><button type="button" onclick="switchView('catalog'); selectTab('all');" class="hover:text-[#0038FF]">Все смартфоны</button></li>
+            <li><button type="button" onclick="switchView('catalog'); selectTab('apple');" class="hover:text-[#0038FF]">Apple iPhone</button></li>
+            <li><button type="button" onclick="switchView('catalog'); selectTab('samsung');" class="hover:text-[#0038FF]">Samsung Galaxy</button></li>
+            <li><button type="button" onclick="switchView('catalog'); selectTab('android');" class="hover:text-[#0038FF]">Google и Android</button></li>
+            <li><button type="button" onclick="switchView('catalog'); selectTab('promo');" class="hover:text-[#0038FF]">Акции и скидки</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-[14px] font-bold text-neutral-900 mb-3">Покупателям</h4>
+          <ul class="space-y-2 text-[13px] text-neutral-500">
+            <li><button type="button" onclick="switchView('wishlist')" class="hover:text-[#0038FF]">Избранное</button></li>
+            <li><button type="button" onclick="openCartDrawer()" class="hover:text-[#0038FF]">Корзина</button></li>
+            <li><button type="button" onclick="switchView('account')" class="hover:text-[#0038FF]">Личный кабинет</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-[14px] font-bold text-neutral-900 mb-3">Онлайн-контакты</h4>
+          <ul class="space-y-2 text-[13px] text-neutral-500">
+            <li>Telegram: <span class="font-semibold text-neutral-900">@smartup_store</span></li>
+            <li>Почта: <span class="font-semibold text-neutral-900">hello@smartup-store.ru</span></li>
+            <li>Доставка: <span class="font-semibold text-neutral-900">Курьер / СДЭК по РФ</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-neutral-400">
+        <div>© 2026 SMARTUP. Все права защищены.</div>
+        <div>Промокод на скидку 10%: <span class="font-bold text-[#0038FF]">SMART10</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Всплывающее уведомление (Toast) -->
+  <div
+    id="toastBanner"
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-neutral-900 text-white px-5 py-3 rounded-full shadow-2xl text-[13px] font-medium flex items-center gap-2.5"
+  >
+    <span class="w-2.5 h-2.5 rounded-full bg-[#0038FF]"></span>
+    <span id="toastMessage">Готово</span>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT: ДАННЫЕ, РЕНДЕРИНГ, LOCALSTORAGE, КОРЗИНА, ЛК
+       ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. КАТАЛОГ НОВЫХ ОРИГИНАЛЬНЫХ СМАРТФОНОВ (БЕЗ УЦЕНКИ И Б/У)
+    // =========================================================================
+    const SMARTPHONES = [
+      {
+        id: 'iphone-17-pro-max',
+        title: 'iPhone 17 Pro Max',
+        brand: 'Apple',
+        category: 'apple',
+        badge: 'Новинка',
+        popular: 100,
+        discount: false,
+        basePrice: 124990,
+        oldPrice: null,
+        colors: [
+          {
+            name: 'Серебристый',
+            hex: '#E6E6EA',
+            img: 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-pro-witb-silver-202509_FMT_WHH?wid=560&hei=744&fmt=jpeg&qlt=90&.v=NXh3OEZPWW1IYUpzT1hwc0dnVnRpN2xjb1BZUGlLdTFQY2JON3p2THhKQkRTSmgzaUlOemtOUUdMUks5SUpNNTk1ZWt1OVVsVGluOVVGbTJNUkdoeGJRN3lOQ3ExU09KSFlRbElPWFhiUWhpMEE2OXU2czQrZ21Ba2RWMjR4cDc'
+          },
+          {
+            name: 'Глубокий синий',
+            hex: '#1E3A5F',
+            img: 'https://prod-cdn.prod.asbis.io/s3size/el:t/f:webp/rt:fill/plain/s3://cms/product/41/49/4149198f1713e718ba920b85acffb4f4/250915140038367093.webp'
+          },
+          {
+            name: 'Космический оранжевый',
+            hex: '#E86A24',
+            img: 'https://www.jumpplus.com/cdn/shop/files/IMG-18057121_m_jpeg_1.jpg?v=1765493850&width=1445'
+          }
+        ],
+        memories: [
+          { label: '256 ГБ', delta: 0 },
+          { label: '512 ГБ', delta: 17000 },
+          { label: '1 ТБ', delta: 34000 }
+        ],
+        specs: {
+          display: '6.9" Super Retina XDR OLED, ProMotion 120 Гц',
+          chip: 'Apple A19 Pro (3 нм, 12 ГБ ОЗУ)',
+          camera: 'Тройная система 48 Мп Pro + перископ 5x',
+          battery: 'Новый аккумулятор 100%, до 33 ч видео',
+          warranty: '12 месяцев официальной гарантии SmartUP'
+        },
+        description: 'Абсолютно новый, запечатанный флагман Apple iPhone 17 Pro Max в заводской коробке с официальной гарантией 12 месяцев.'
+      },
+      {
+        id: 'iphone-16-pro-max',
+        title: 'iPhone 16 Pro Max',
+        brand: 'Apple',
+        category: 'apple',
+        badge: 'Хит продаж',
+        popular: 95,
+        discount: true,
+        basePrice: 109990,
+        oldPrice: 118990,
+        colors: [
+          {
+            name: 'Пустынный титан',
+            hex: '#C7B299',
+            img: 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-iphone-16-pro-deserttitanium-202509?wid=1144&hei=1144&fmt=jpeg&qlt=90&.v=V1BDbkFTZDNiSWFzd0lpYlliN2cvZTZIUGYvM2JScm1uaGJxbjk5TnBqYVBRajAzVCttZ3FzRFNrWnIwWG12L0ZEQ3pMRG1TTDF6QzdJSC9OSmxGWXpNZGEwYVUyTzcvZlg1UkxwTzJQS1dpbFozWUxKOTZ0bW8zTVNvS0RYQXA'
+          },
+          {
+            name: 'Чёрный титан',
+            hex: '#272729',
+            img: 'https://swopify.com/publicTmp/pictures/1200x/71a3d2/15h8e1b6b0v0c1y7r468p621g770d5i4.webp'
+          },
+          {
+            name: 'Белый титан',
+            hex: '#F2F1ED',
+            img: 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-iphone-16-pro-whitetitanium-202509?wid=1144&hei=1144&fmt=jpeg&qlt=90&.v=V1BDbkFTZDNiSWFzd0lpYlliN2cvUllHMHQvMVRaS3BIb3dKSVRYaFFENWg5WDFLZkFPNTl6eERsc25tS3M5OVZXdVNJbGxGODh2NXZCWDNadFJ0VUFYUldRZVYxMHFkRFZrQVZuaWMwSkROc1BKdXpheHBjM3RWditaQ0ZMS28'
+          },
+          {
+            name: 'Натуральный титан',
+            hex: '#9E9B94',
+            img: 'https://media-ik.croma.com/Croma%20Assets/Communication/Mobiles/Images/309728_0_vmd0bg.png'
+          }
+        ],
+        memories: [
+          { label: '256 ГБ', delta: 0 },
+          { label: '512 ГБ', delta: 15000 },
+          { label: '1 ТБ', delta: 30000 }
+        ],
+        specs: {
+          display: '6.9" Super Retina XDR OLED, 120 Гц',
+          chip: 'Apple A18 Pro',
+          camera: '48 Мп Fusion + 48 Мп сверхширик + 5x телефото',
+          battery: 'Новый аккумулятор 100%, MagSafe 25 Вт',
+          warranty: '12 месяцев официальной гарантии SmartUP'
+        },
+        description: 'Новый титановый iPhone 16 Pro Max с сенсорной кнопкой Camera Control и съёмкой видео 4K 120 кадров/с.'
+      },
+      {
+        id: 'iphone-16',
+        title: 'iPhone 16',
+        brand: 'Apple',
+        category: 'apple',
+        badge: 'Скидка',
+        popular: 90,
+        discount: true,
+        basePrice: 73990,
+        oldPrice: 79990,
+        colors: [
+          {
+            name: 'Ультрамарин',
+            hex: '#5C7CFA',
+            img: 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-finish-select-202409-6-1inch-ultramarine_AV1_FMT_WHH?wid=1280&hei=492&fmt=p-jpg&qlt=80&.v=UXp1U3VDY3IyR1hNdHZwdFdOLzg1V0tFK1lhSCtYSGRqMUdhR284NTN4L28rSU1jVGx4VGxCNEFSdVNXdG1RdzFmcXRyZ3l1L2MyTWthSXdzeCt0dEZ0RkhkSE04U2tVVUp1NS9LWmI1UHRzb1V2QVBtaDVvQ0NNMkt6OURFWUowL0g5VDJXRGlOSTNrM0V6VklLN0hmN3A1eWVMMnhURlJqcE1yQXVEWE1j&traceId=1'
+          },
+          {
+            name: 'Бирюзовый',
+            hex: '#4ECDC4',
+            img: 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-finish-select-202409-6-1inch-teal_AV1?wid=5120&hei=2880&fmt=p-jpg&qlt=80&.v=UXp1U3VDY3IyR1hNdHZwdFdOLzg1V0tFK1lhSCtYSGRqMUdhR284NTN4K05tOGV2bzRuYjBHQm9BRXF6V0NIa1pGQnBBWVp4a3ZSd0Y4NzlDUVE4dUNaSE1Qa0haZTFvMWVJTkxjaWwxSnkzOUg0UFpZQ3VpRm1pRzhkR1Ryeml2SU9MVE5pTzVJc0UzVjN3eVRHYUNn&traceId=1'
+          },
+          {
+            name: 'Розовый',
+            hex: '#F783AC',
+            img: 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-finish-select-202409-6-1inch-pink_AV1_FMT_WHH?wid=1280&hei=492&fmt=p-jpg&qlt=80&.v=UXp1U3VDY3IyR1hNdHZwdFdOLzg1V0tFK1lhSCtYSGRqMUdhR284NTN4K0VaOWdDbG0rMWFzWTQvM3Ard1JQMDhiZjRKRUJ6ZU96N3VHVCtXdS9WdVUzdWN4ZENIZEJCc01VOW1QK3BzTGVNdlIyKy9FMURXQmRzdk1KZVhnSDgyYU0zQU5tb01EdjEydm90WWtQbFpB&traceId=1'
+          },
+          {
+            name: 'Чёрный',
+            hex: '#232325',
+            img: 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-iphone-16-black-202509?wid=3343&hei=4000&fmt=jpeg&qlt=90&.v=1751056852738'
+          },
+          {
+            name: 'Белый',
+            hex: '#F5F5F7',
+            img: 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-iphone-16-white-202509?wid=3343&hei=4000&fmt=jpeg&qlt=90&.v=1751056852656'
+          }
+        ],
+        memories: [
+          { label: '128 ГБ', delta: 0 },
+          { label: '256 ГБ', delta: 9500 },
+          { label: '512 ГБ', delta: 21000 }
+        ],
+        specs: {
+          display: '6.1" Super Retina XDR OLED, Dynamic Island',
+          chip: 'Apple A18 с поддержкой Apple Intelligence',
+          camera: '48 Мп Fusion + 12 Мп сверхширокоугольная',
+          battery: 'Новый аккумулятор 100%, USB-C',
+          warranty: '12 месяцев официальной гарантии SmartUP'
+        },
+        description: 'Новый запечатанный iPhone 16 с чипом Apple A18, кнопкой Action Button и управлением камерой Camera Control.'
+      },
+      {
+        id: 'iphone-15',
+        title: 'iPhone 15',
+        brand: 'Apple',
+        category: 'apple',
+        badge: 'Выгодно',
+        popular: 84,
+        discount: true,
+        basePrice: 61990,
+        oldPrice: 67990,
+        colors: [
+          {
+            name: 'Чёрный',
+            hex: '#2B2B2E',
+            img: 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-iphone-15-black-202412?wid=4000&hei=4000&fmt=jpeg&qlt=90&.v=1731694784205'
+          },
+          {
+            name: 'Голубой',
+            hex: '#D0E2F2',
+            img: 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-iphone-15-blue-202412?wid=4000&hei=4000&fmt=jpeg&qlt=90&.v=1731694787476'
+          },
+          {
+            name: 'Розовый',
+            hex: '#F4D5DF',
+            img: 'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-iphone-15-pink-202412?wid=4000&hei=4000&fmt=jpeg&qlt=90&.v=1731694787963'
+          }
+        ],
+        memories: [
+          { label: '128 ГБ', delta: 0 },
+          { label: '256 ГБ', delta: 8500 },
+          { label: '512 ГБ', delta: 18000 }
+        ],
+        specs: {
+          display: '6.1" Super Retina XDR OLED, Dynamic Island',
+          chip: 'Apple A16 Bionic',
+          camera: '48 Мп основная + 12 Мп сверхширокоугольная',
+          battery: 'Новый аккумулятор 100%, разъём USB-C',
+          warranty: '12 месяцев официальной гарантии SmartUP'
+        },
+        description: 'Новый оригинальный iPhone 15 с Dynamic Island, основной камерой 48 Мп и универсальным разъёмом USB-C.'
+      },
+      {
+        id: 'galaxy-s25-ultra',
+        title: 'Samsung Galaxy S25 Ultra',
+        brand: 'Samsung',
+        category: 'samsung',
+        badge: 'Новинка',
+        popular: 93,
+        discount: true,
+        basePrice: 104990,
+        oldPrice: 114990,
+        colors: [
+          {
+            name: 'Титановый серый',
+            hex: '#8C8B88',
+            img: 'https://images.samsung.com/is/image/samsung/p6pim/ru/2501/gallery/ru-galaxy-s25-s938-sm-s938bztgcau-thumb-544702446?$344_344_PNG$'
+          },
+          {
+            name: 'Титановый чёрный',
+            hex: '#222326',
+            img: 'https://images.samsung.com/is/image/samsung/p6pim/ru/2501/gallery/ru-galaxy-s25-s938-sm-s938bzkecau-thumb-544702418?$344_344_PNG$'
+          },
+          {
+            name: 'Титановый серебристо-синий',
+            hex: '#A7B8CC',
+            img: 'https://images.samsung.com/is/image/samsung/p6pim/ru/2501/gallery/ru-galaxy-s25-s938-sm-s938bzbecau-thumb-544702390?$344_344_PNG$'
+          }
+        ],
+        memories: [
+          { label: '256 ГБ', delta: 0 },
+          { label: '512 ГБ', delta: 12000 },
+          { label: '1 ТБ', delta: 26000 }
+        ],
+        specs: {
+          display: '6.9" Dynamic AMOLED 2X QHD+, 1–120 Гц, Gorilla Armor 2',
+          chip: 'Snapdragon 8 Elite for Galaxy (3 нм)',
+          camera: '200 Мп основная + 50 Мп + 50 Мп (5x) + 10 Мп (3x)',
+          battery: '5000 мА·ч, быстрая зарядка 45 Вт + перо S Pen',
+          warranty: '12 месяцев официальной гарантии SmartUP'
+        },
+        description: 'Новый флагман Samsung с титановой рамкой, встроенным стилусом S Pen, Galaxy AI и камерой 200 Мп.'
+      },
+      {
+        id: 'galaxy-s24-ultra',
+        title: 'Samsung Galaxy S24 Ultra',
+        brand: 'Samsung',
+        category: 'samsung',
+        badge: 'Хит',
+        popular: 86,
+        discount: true,
+        basePrice: 87990,
+        oldPrice: 96990,
+        colors: [
+          {
+            name: 'Титан серый',
+            hex: '#8C8B88',
+            img: 'https://images.samsung.com/is/image/samsung/p6pim/ru/2401/gallery/ru-galaxy-s24-s928-sm-s928bztgcau-thumb-539321512?$344_344_PNG$'
+          },
+          {
+            name: 'Титан чёрный',
+            hex: '#252629',
+            img: 'https://images.samsung.com/is/image/samsung/p6pim/ru/2401/gallery/ru-galaxy-s24-s928-sm-s928bzkecau-thumb-539321484?$344_344_PNG$'
+          }
+        ],
+        memories: [
+          { label: '256 ГБ', delta: 0 },
+          { label: '512 ГБ', delta: 10000 }
+        ],
+        specs: {
+          display: '6.8" Dynamic AMOLED 2X QHD+, 120 Гц, антиблик',
+          chip: 'Snapdragon 8 Gen 3 for Galaxy',
+          camera: '200 Мп + 50 Мп (5x) + 12 Мп + 10 Мп',
+          battery: '5000 мА·ч, зарядка 45 Вт + S Pen в корпусе',
+          warranty: '12 месяцев официальной гарантии SmartUP'
+        },
+        description: 'Новый запечатанный Galaxy S24 Ultra с плоским антибликовым экраном и функциями Galaxy AI.'
+      },
+      {
+        id: 'galaxy-z-flip6',
+        title: 'Samsung Galaxy Z Flip6',
+        brand: 'Samsung',
+        category: 'samsung',
+        badge: 'Складной',
+        popular: 78,
+        discount: false,
+        basePrice: 79990,
+        oldPrice: null,
+        colors: [
+          {
+            name: 'Серебристый',
+            hex: '#D4D6DA',
+            img: 'https://images.samsung.com/is/image/samsung/p6pim/ru/2407/gallery/ru-galaxy-z-flip6-f741-sm-f741bzsacau-thumb-542388664?$344_344_PNG$'
+          },
+          {
+            name: 'Голубой',
+            hex: '#93C5FD',
+            img: 'https://images.samsung.com/is/image/samsung/p6pim/ru/2407/gallery/ru-galaxy-z-flip6-f741-sm-f741blbacau-thumb-542388608?$344_344_PNG$'
+          }
+        ],
+        memories: [
+          { label: '256 ГБ', delta: 0 },
+          { label: '512 ГБ', delta: 9000 }
+        ],
+        specs: {
+          display: '6.7" Foldable Dynamic AMOLED 2X 120 Гц + внешний 3.4"',
+          chip: 'Snapdragon 8 Gen 3 for Galaxy (12 ГБ ОЗУ)',
+          camera: '50 Мп основная + 12 Мп сверхширокоугольная',
+          battery: '4000 мА·ч, защита от влаги IP48',
+          warranty: '12 месяцев официальной гарантии SmartUP'
+        },
+        description: 'Компактный складной смартфон нового поколения с камерой 50 Мп и гибким режимом съёмки FlexCam.'
+      },
+      {
+        id: 'pixel-9-pro',
+        title: 'Google Pixel 9 Pro',
+        brand: 'Google',
+        category: 'android',
+        badge: 'Камерофон',
+        popular: 85,
+        discount: false,
+        basePrice: 84990,
+        oldPrice: null,
+        colors: [
+          {
+            name: 'Обсидиан (Чёрный)',
+            hex: '#262729',
+            img: 'https://m.media-amazon.com/images/I/611+oB-5rML._AC_SL1500_.jpg'
+          },
+          {
+            name: 'Фарфор (Белый)',
+            hex: '#F3EFEA',
+            img: 'https://m.media-amazon.com/images/I/61y2+4v-2GL._AC_SL1500_.jpg'
+          }
+        ],
+        memories: [
+          { label: '128 ГБ', delta: 0 },
+          { label: '256 ГБ', delta: 8000 },
+          { label: '512 ГБ', delta: 16000 }
+        ],
+        specs: {
+          display: '6.3" Super Actua LTPO OLED, 1–120 Гц, до 3000 нит',
+          chip: 'Google Tensor G4 + 16 ГБ ОЗУ',
+          camera: '50 Мп + 48 Мп сверхширик + 48 Мп перископ 5x',
+          battery: '4700 мА·ч, чистый Android с обновлениями 7 лет',
+          warranty: '12 месяцев официальной гарантии SmartUP'
+        },
+        description: 'Новый запечатанный Google Pixel 9 Pro с эталонными алгоритмами камеры, 16 ГБ ОЗУ и встроенным ИИ Gemini.'
+      },
+      {
+        id: 'xiaomi-15-pro',
+        title: 'Xiaomi 15 Pro Leica',
+        brand: 'Xiaomi',
+        category: 'android',
+        badge: 'Скидка',
+        popular: 82,
+        discount: true,
+        basePrice: 76990,
+        oldPrice: 83990,
+        colors: [
+          {
+            name: 'Каменный серый',
+            hex: '#57585C',
+            img: 'https://i02.appmifile.com/334_operatorx_operatorx_opx/29/10/2024/59c7227d29489573b3a727a960452105.png'
+          },
+          {
+            name: 'Белый шёлк',
+            hex: '#F3F4F6',
+            img: 'https://i02.appmifile.com/726_operatorx_operatorx_opx/29/10/2024/8a218d54c860f8f77836c7b405f0a2c7.png'
+          }
+        ],
+        memories: [
+          { label: '256 ГБ', delta: 0 },
+          { label: '512 ГБ', delta: 9000 },
+          { label: '1 ТБ', delta: 18000 }
+        ],
+        specs: {
+          display: '6.73" LTPO AMOLED 2K, 120 Гц, Xiaomi Shield Glass 2.0',
+          chip: 'Snapdragon 8 Elite (3 нм)',
+          camera: 'Тройная оптика Leica Summilux 50 Мп + перископ 5x',
+          battery: '6100 мА·ч, зарядка HyperCharge 90 Вт',
+          warranty: '12 месяцев официальной гарантии SmartUP'
+        },
+        description: 'Новый флагман с оптикой Leica Summilux, батареей 6100 мА·ч и новейшим процессором Snapdragon 8 Elite.'
+      },
+      {
+        id: 'nothing-phone-2a-plus',
+        title: 'Nothing Phone (2a) Plus',
+        brand: 'Nothing',
+        category: 'android',
+        badge: 'Дизайн',
+        popular: 76,
+        discount: true,
+        basePrice: 38990,
+        oldPrice: 43990,
+        colors: [
+          {
+            name: 'Серый металлик',
+            hex: '#71717A',
+            img: 'https://cdn.shopify.com/s/files/1/0586/3270/0077/files/Grey-1_1200x.png?v=1722334603'
+          },
+          {
+            name: 'Чёрный',
+            hex: '#18181B',
+            img: 'https://cdn.shopify.com/s/files/1/0586/3270/0077/files/Black-1_1200x.png?v=1722334603'
+          }
+        ],
+        memories: [
+          { label: '256 ГБ', delta: 0 }
+        ],
+        specs: {
+          display: '6.7" Flexible AMOLED, 120 Гц, симметричные рамки',
+          chip: 'MediaTek Dimensity 7350 Pro 5G + 12 ГБ ОЗУ',
+          camera: 'Двойная камера 50 Мп + подсветка Glyph Interface',
+          battery: '5000 мА·ч, быстрая зарядка 50 Вт',
+          warranty: '12 месяцев официальной гарантии SmartUP'
+        },
+        description: 'Новый стильный смартфон с прозрачным корпусом, фирменной LED-подсветкой Glyph и чистой системой Nothing OS.'
+      }
+    ];
+
+    const CATEGORY_TABS = [
+      { id: 'all', label: 'Все смартфоны' },
+      { id: 'apple', label: 'Apple iPhone' },
+      { id: 'samsung', label: 'Samsung Galaxy' },
+      { id: 'android', label: 'Google и Android' },
+      { id: 'promo', label: 'Акции и скидки' }
+    ];
+
+    // =========================================================================
+    // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (С СОХРАНЕНИЕМ В LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEYS = {
+      CART: 'smartup_cart_v1',
+      WISHLIST: 'smartup_wishlist_v1',
+      USERS: 'smartup_users_v1',
+      CURRENT_USER: 'smartup_current_user_v1',
+      ORDERS: 'smartup_orders_v1'
+    };
+
+    let state = {
+      activeView: 'catalog', // 'catalog' | 'wishlist' | 'cart' | 'account'
+      activeTab: 'all',
+      searchQuery: '',
+      brandFilter: 'all',
+      memoryFilter: 'all',
+      maxPrice: 160000,
+      promoApplied: false,
+      authMode: 'login',
+      accountSubtab: 'profile',
+      cardSelections: {}, // { [productId]: { colorIdx, memoryIdx } }
+      cart: JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || '[]'),
+      wishlist: JSON.parse(localStorage.getItem(STORAGE_KEYS.WISHLIST) || '["iphone-17-pro-max", "galaxy-s25-ultra"]'),
+      users: JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]'),
+      currentUser: JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER) || 'null'),
+      orders: JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]')
+    };
+
+    // Инициализируем выбранные опции цвета и памяти по умолчанию для каждого смартфона
+    SMARTPHONES.forEach((phone) => {
+      state.cardSelections[phone.id] = { colorIdx: 0, memoryIdx: 0 };
+    });
+
+    function saveStateToStorage() {
+      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(state.cart));
+      localStorage.setItem(STORAGE_KEYS.WISHLIST, JSON.stringify(state.wishlist));
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(state.users));
+      localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(state.currentUser));
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+    }
+
+    function formatPrice(num) {
+      return `${Number(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ₽`;
+    }
+
+    // Резервный SVG-смартфон при ошибке загрузки внешнего CDN-изображения
+    function handleImgFallback(imgEl, title, hexColor) {
+      imgEl.onerror = null;
+      const safeHex = (hexColor || '#0038FF').replace('#', '%23');
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="220" height="260" viewBox="0 0 220 260">
+          <rect x="44" y="16" width="132" height="228" rx="26" fill="${safeHex}" stroke="%231D1D1F" stroke-width="4"/>
+          <rect x="52" y="24" width="116" height="212" rx="20" fill="%23111827"/>
+          <rect x="92" y="34" width="36" height="9" rx="4.5" fill="%23000000"/>
+          <circle cx="110" cy="115" r="34" fill="%230038FF" opacity="0.28"/>
+          <text x="110" y="135" fill="%23FFFFFF" font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle">${encodeURIComponent(title)}</text>
+          <text x="110" y="152" fill="%2393C5FD" font-family="Arial, sans-serif" font-size="10" text-anchor="middle">SMARTUP</text>
+        </svg>
+      `;
+      imgEl.src = 'data:image/svg+xml;charset=utf-8,' + svg.trim();
+    }
+
+    let toastTimer = null;
+    function showToast(text) {
+      const banner = document.getElementById('toastBanner');
+      const msg = document.getElementById('toastMessage');
+      msg.textContent = text;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 3. НАВИГАЦИЯ ПО РАЗДЕЛАМ И ВКЛАДКАМ
+    // =========================================================================
+    function switchView(viewName) {
+      state.activeView = viewName;
+      const views = ['viewCatalog', 'viewWishlist', 'viewAccount'];
+      views.forEach((id) => {
+        document.getElementById(id).classList.add('hidden');
+      });
+
+      if (viewName === 'catalog') {
+        document.getElementById('viewCatalog').classList.remove('hidden');
+        renderCatalog();
+      } else if (viewName === 'wishlist') {
+        document.getElementById('viewWishlist').classList.remove('hidden');
+        renderWishlist();
+      } else if (viewName === 'account') {
+        document.getElementById('viewAccount').classList.remove('hidden');
+        renderAccountView();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('categoryTabsContainer');
+      container.innerHTML = CATEGORY_TABS.map((tab) => {
+        const isActive = state.activeTab === tab.id;
+        const count = SMARTPHONES.filter((p) => {
+          if (tab.id === 'all') return true;
+          if (tab.id === 'promo') return p.discount;
+          return p.category === tab.id;
+        }).length;
+
+        return `
+          <button
+            type="button"
+            onclick="selectTab('${tab.id}')"
+            class="px-4 py-2.5 rounded-full text-[13px] sm:text-[14px] font-bold whitespace-nowrap transition-all flex items-center gap-2 ${
+              isActive
+                ? 'bg-[#0038FF] text-white shadow-md shadow-[#0038FF]/20'
+                : 'bg-white text-neutral-700 hover:bg-neutral-200/70'
+            }"
+          >
+            <span>${tab.label}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] ${
+              isActive ? 'bg-white/20 text-white' : 'bg-[#F5F5F7] text-neutral-500'
+            }">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTab(tabId) {
+      state.activeTab = tabId;
+      renderTabs();
+      renderCatalog();
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      const desktopInp = document.getElementById('searchInputDesktop');
+      const mobileInp = document.getElementById('searchInputMobile');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (desktopInp.value !== val) desktopInp.value = val;
+      if (mobileInp.value !== val) mobileInp.value = val;
+      clearBtn.classList.toggle('hidden', !val.trim());
+
+      if (state.activeView !== 'catalog') {
+        switchView('catalog');
+      } else {
+        renderCatalog();
+      }
+    }
+
+    function clearSearch() {
+      handleSearch('');
+    }
+
+    function updateMaxPriceLabel(val) {
+      document.getElementById('maxPriceLabel').textContent = formatPrice(val);
+    }
+
+    function handleFilterChange() {
+      state.brandFilter = document.getElementById('brandFilterSelect').value;
+      state.memoryFilter = document.getElementById('memoryFilterSelect').value;
+      state.maxPrice = Number(document.getElementById('maxPriceRange').value);
+
+      const isFiltered =
+        state.brandFilter !== 'all' ||
+        state.memoryFilter !== 'all' ||
+        state.maxPrice < 160000;
+      document.getElementById('resetFiltersBtn').classList.toggle('hidden', !isFiltered);
+
+      renderCatalog();
+    }
+
+    function resetFilters() {
+      state.brandFilter = 'all';
+      state.memoryFilter = 'all';
+      state.maxPrice = 160000;
+      document.getElementById('brandFilterSelect').value = 'all';
+      document.getElementById('memoryFilterSelect').value = 'all';
+      document.getElementById('maxPriceRange').value = 160000;
+      updateMaxPriceLabel(160000);
+      document.getElementById('resetFiltersBtn').classList.add('hidden');
+      renderCatalog();
+    }
+
+    // =========================================================================
+    // 4. РЕНДЕРИНГ КАРТОЧЕК СМАРТФОНОВ
+    // =========================================================================
+    function getPhonePrice(phone, memoryIdx) {
+      const delta = phone.memories[memoryIdx]?.delta || 0;
+      const current = phone.basePrice + delta;
+      const old = phone.oldPrice ? phone.oldPrice + delta : null;
+      return { current, old };
+    }
+
+    function buildProductCardHTML(phone) {
+      const sel = state.cardSelections[phone.id] || { colorIdx: 0, memoryIdx: 0 };
+      const currentColor = phone.colors[sel.colorIdx] || phone.colors[0];
+      const currentMem = phone.memories[sel.memoryIdx] || phone.memories[0];
+      const { current, old } = getPhonePrice(phone, sel.memoryIdx);
+      const isFav = state.wishlist.includes(phone.id);
+
+      return `
+        <article class="bg-white rounded-[24px] p-5 shadow-[0_4px_24px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.09)] transition-all duration-300 flex flex-col justify-between border border-black/[0.03] group">
+          <div>
+            <!-- Верхние бейджи и кнопка избранного -->
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                  Новый
+                </span>
+                ${
+                  phone.badge
+                    ? `<span class="px-2.5 py-1 rounded-full bg-[#0038FF]/10 text-[#0038FF] text-[11px] font-bold">${phone.badge}</span>`
+                    : ''
+                }
+              </div>
+
+              <button
+                type="button"
+                onclick="toggleWishlist('${phone.id}')"
+                title="${isFav ? 'Убрать из избранного' : 'Добавить в избранное'}"
+                class="w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                  isFav
+                    ? 'bg-red-50 text-red-500'
+                    : 'bg-[#F5F5F7] text-neutral-500 hover:bg-red-50 hover:text-red-500'
+                }"
+              >
+                <svg class="w-4 h-4" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Студийное фото смартфона -->
+            <div
+              onclick="openProductModal('${phone.id}')"
+              class="h-48 rounded-2xl bg-[#F8F8FA] p-3 flex items-center justify-center cursor-pointer overflow-hidden my-1"
+            >
+              <img
+                src="${currentColor.img}"
+                alt="${phone.title} — ${currentColor.name}"
+                onerror="handleImgFallback(this, '${phone.title}', '${currentColor.hex}')"
+                class="max-h-full w-auto object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
+                loading="lazy"
+              />
+            </div>
+
+            <!-- Бренд и название -->
+            <div class="mt-3">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-neutral-400">${phone.brand}</span>
+              <h3
+                onclick="openProductModal('${phone.id}')"
+                class="text-[17px] font-bold text-neutral-900 hover:text-[#0038FF] cursor-pointer transition-colors leading-snug mt-0.5"
+              >
+                ${phone.title}
+              </h3>
+            </div>
+
+            <!-- Выбор цвета -->
+            <div class="mt-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                ${phone.colors
+                  .map(
+                    (c, idx) => `
+                  <button
+                    type="button"
+                    onclick="selectCardOption('${phone.id}', 'colorIdx', ${idx})"
+                    title="${c.name}"
+                    class="w-6 h-6 rounded-full transition-all ${
+                      sel.colorIdx === idx
+                        ? 'ring-2 ring-offset-2 ring-[#0038FF] scale-110'
+                        : 'ring-1 ring-black/15 hover:scale-105'
+                    }"
+                    style="background-color: ${c.hex}"
+                  ></button>
+                `
+                  )
+                  .join('')}
+              </div>
+              <p class="text-[12px] text-neutral-500 mt-1.5 truncate">
+                Цвет: <span class="text-neutral-800 font-medium">${currentColor.name}</span>
+              </p>
+            </div>
+
+            <!-- Выбор объёма памяти -->
+            <div class="mt-3">
+              <div class="text-[11px] text-neutral-400 mb-1">Память</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${phone.memories
+                  .map(
+                    (m, idx) => `
+                  <button
+                    type="button"
+                    onclick="selectCardOption('${phone.id}', 'memoryIdx', ${idx})"
+                    class="px-2.5 py-1 text-[12px] font-semibold rounded-lg border transition-all ${
+                      sel.memoryIdx === idx
+                        ? 'border-[#0038FF] bg-[#0038FF] text-white'
+                        : 'border-neutral-200 text-neutral-700 hover:border-neutral-400'
+                    }"
+                  >
+                    ${m.label}
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Цена и кнопки действия -->
+          <div class="mt-4 pt-3.5 border-t border-neutral-100">
+            <div class="flex items-baseline gap-2 flex-wrap mb-3">
+              <span class="text-[20px] font-extrabold text-neutral-900">${formatPrice(current)}</span>
+              ${
+                old
+                  ? `<span class="text-[13px] text-neutral-400 line-through">${formatPrice(old)}</span>`
+                  : ''
+              }
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="addToCart('${phone.id}')"
+                class="flex-1 py-2.5 px-4 rounded-xl smartup-btn-primary text-white text-[13px] font-bold flex items-center justify-center gap-1.5"
+              >
+                <span>В корзину</span>
+              </button>
+              <button
+                type="button"
+                onclick="openProductModal('${phone.id}')"
+                title="Характеристики"
+                class="px-3 py-2.5 rounded-xl bg-[#F5F5F7] hover:bg-neutral-200 text-neutral-800 text-[12px] font-semibold transition-colors"
+              >
+                Обзор
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function selectCardOption(phoneId, key, idx) {
+      if (!state.cardSelections[phoneId]) {
+        state.cardSelections[phoneId] = { colorIdx: 0, memoryIdx: 0 };
+      }
+      state.cardSelections[phoneId][key] = idx;
+
+      if (state.activeView === 'catalog') renderCatalog();
+      if (state.activeView === 'wishlist') renderWishlist();
+      if (state.activeView === 'account' && state.accountSubtab === 'favorites') {
+        renderAccountFavorites();
+      }
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('productsGrid');
+      const emptyState = document.getElementById('emptySearchState');
+      const sortBy = document.getElementById('sortSelect').value;
+      const query = state.searchQuery.trim().toLowerCase();
+
+      let list = SMARTPHONES.filter((phone) => {
+        // Вкладка
+        if (state.activeTab === 'apple' && phone.category !== 'apple') return false;
+        if (state.activeTab === 'samsung' && phone.category !== 'samsung') return false;
+        if (state.activeTab === 'android' && phone.category !== 'android') return false;
+        if (state.activeTab === 'promo' && !phone.discount) return false;
+
+        // Бренд
+        if (state.brandFilter !== 'all' && phone.brand !== state.brandFilter) return false;
+
+        // Память
+        if (
+          state.memoryFilter !== 'all' &&
+          !phone.memories.some((m) => m.label === state.memoryFilter)
+        ) {
+          return false;
+        }
+
+        // Максимальная цена (с учётом выбранной на карточке памяти)
+        const sel = state.cardSelections[phone.id] || { memoryIdx: 0 };
+        const { current } = getPhonePrice(phone, sel.memoryIdx);
+        if (current > state.maxPrice) return false;
+
+        // Поисковый запрос
+        if (query) {
+          const hay = `${phone.title} ${phone.brand} ${phone.specs.chip} ${phone.specs.camera}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+
+        return true;
+      });
+
+      // Сортировка
+      list.sort((a, b) => {
+        const priceA = getPhonePrice(a, (state.cardSelections[a.id] || { memoryIdx: 0 }).memoryIdx).current;
+        const priceB = getPhonePrice(b, (state.cardSelections[b.id] || { memoryIdx: 0 }).memoryIdx).current;
+
+        if (sortBy === 'price-asc') return priceA - priceB;
+        if (sortBy === 'price-desc') return priceB - priceA;
+        if (sortBy === 'discount') {
+          const discA = a.oldPrice ? a.oldPrice - a.basePrice : 0;
+          const discB = b.oldPrice ? b.oldPrice - b.basePrice : 0;
+          return discB - discA;
+        }
+        return b.popular - a.popular;
+      });
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        grid.innerHTML = list.map((p) => buildProductCardHTML(p)).join('');
+      }
+    }
+
+    // =========================================================================
+    // 5. МОДАЛЬНОЕ ОКНО ПОДРОБНОГО ПРОСМОТРА СМАРТФОНА
+    // =========================================================================
+    function openProductModal(phoneId) {
+      const phone = SMARTPHONES.find((p) => p.id === phoneId);
+      if (!phone) return;
+
+      const sel = state.cardSelections[phone.id] || { colorIdx: 0, memoryIdx: 0 };
+      const currentColor = phone.colors[sel.colorIdx] || phone.colors[0];
+      const { current, old } = getPhonePrice(phone, sel.memoryIdx);
+      const isFav = state.wishlist.includes(phone.id);
+
+      const modal = document.getElementById('productModal');
+      const content = document.getElementById('productModalContent');
+
+      content.innerHTML = `
+        <button
+          type="button"
+          onclick="closeProductModal()"
+          class="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#F5F5F7] hover:bg-neutral-200 flex items-center justify-center text-neutral-700"
+        >
+          ✕
+        </button>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
+          <div class="md:col-span-5 bg-[#F8F8FA] rounded-2xl p-6 flex items-center justify-center h-72 sm:h-80">
+            <img
+              src="${currentColor.img}"
+              alt="${phone.title}"
+              onerror="handleImgFallback(this, '${phone.title}', '${currentColor.hex}')"
+              class="max-h-full w-auto object-contain mix-blend-multiply"
+            />
+          </div>
+
+          <div class="md:col-span-7 space-y-4">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[12px] font-bold">
+                Новый • Заводская пломба
+              </span>
+              <span class="px-3 py-1 rounded-full bg-[#0038FF]/10 text-[#0038FF] text-[12px] font-bold">
+                ${phone.brand}
+              </span>
+            </div>
+
+            <h2 class="text-[24px] sm:text-[28px] font-extrabold text-neutral-900 leading-tight">
+              ${phone.title}
+            </h2>
+            <p class="text-[13px] text-neutral-500 leading-relaxed">${phone.description}</p>
+
+            <!-- Выбор цвета в модалке -->
+            <div>
+              <div class="text-[12px] font-semibold text-neutral-600 mb-1.5">
+                Цвет: <span class="text-neutral-900">${currentColor.name}</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                ${phone.colors
+                  .map(
+                    (c, idx) => `
+                  <button
+                    type="button"
+                    onclick="selectCardOption('${phone.id}', 'colorIdx', ${idx}); openProductModal('${phone.id}');"
+                    class="w-7 h-7 rounded-full transition-all ${
+                      sel.colorIdx === idx
+                        ? 'ring-2 ring-offset-2 ring-[#0038FF] scale-110'
+                        : 'ring-1 ring-black/15'
+                    }"
+                    style="background-color: ${c.hex}"
+                    title="${c.name}"
+                  ></button>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <!-- Выбор памяти в модалке -->
+            <div>
+              <div class="text-[12px] font-semibold text-neutral-600 mb-1.5">Объём встроенной памяти</div>
+              <div class="flex flex-wrap gap-2">
+                ${phone.memories
+                  .map(
+                    (m, idx) => `
+                  <button
+                    type="button"
+                    onclick="selectCardOption('${phone.id}', 'memoryIdx', ${idx}); openProductModal('${phone.id}');"
+                    class="px-3.5 py-1.5 rounded-xl text-[13px] font-bold border transition-all ${
+                      sel.memoryIdx === idx
+                        ? 'border-[#0038FF] bg-[#0038FF] text-white'
+                        : 'border-neutral-200 text-neutral-700 hover:border-neutral-400'
+                    }"
+                  >
+                    ${m.label}
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <!-- Характеристики -->
+            <div class="bg-[#F5F5F7] rounded-2xl p-4 space-y-2 text-[12.5px]">
+              <div class="flex justify-between gap-3">
+                <span class="text-neutral-500">Дисплей</span>
+                <span class="font-semibold text-neutral-900 text-right">${phone.specs.display}</span>
+              </div>
+              <div class="flex justify-between gap-3">
+                <span class="text-neutral-500">Процессор</span>
+                <span class="font-semibold text-neutral-900 text-right">${phone.specs.chip}</span>
+              </div>
+              <div class="flex justify-between gap-3">
+                <span class="text-neutral-500">Камера</span>
+                <span class="font-semibold text-neutral-900 text-right">${phone.specs.camera}</span>
+              </div>
+              <div class="flex justify-between gap-3">
+                <span class="text-neutral-500">Аккумулятор</span>
+                <span class="font-semibold text-neutral-900 text-right">${phone.specs.battery}</span>
+              </div>
+              <div class="flex justify-between gap-3">
+                <span class="text-neutral-500">Гарантия</span>
+                <span class="font-bold text-emerald-700 text-right">${phone.specs.warranty}</span>
+              </div>
+            </div>
+
+            <!-- Цена и кнопки -->
+            <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="text-[26px] font-extrabold text-neutral-900">${formatPrice(current)}</div>
+                ${
+                  old
+                    ? `<div class="text-[13px] text-neutral-400 line-through">${formatPrice(old)}</div>`
+                    : ''
+                }
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onclick="toggleWishlist('${phone.id}'); openProductModal('${phone.id}');"
+                  class="p-3 rounded-xl border border-neutral-200 hover:bg-red-50 ${
+                    isFav ? 'text-red-500 bg-red-50 border-red-200' : 'text-neutral-600'
+                  }"
+                  title="В избранное"
+                >
+                  ♥
+                </button>
+                <button
+                  type="button"
+                  onclick="addToCart('${phone.id}'); closeProductModal();"
+                  class="smartup-btn-primary px-6 py-3 rounded-xl text-white text-[14px] font-bold"
+                >
+                  Добавить в корзину
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeProductModal() {
+      document.getElementById('productModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 6. ИЗБРАННОЕ
+    // =========================================================================
+    function toggleWishlist(phoneId) {
+      const idx = state.wishlist.indexOf(phoneId);
+      if (idx > -1) {
+        state.wishlist.splice(idx, 1);
+        showToast('Удалено из избранного');
+      } else {
+        state.wishlist.push(phoneId);
+        showToast('Смартфон добавлен в избранное');
+      }
+      saveStateToStorage();
+      updateHeaderBadges();
+
+      if (state.activeView === 'catalog') renderCatalog();
+      if (state.activeView === 'wishlist') renderWishlist();
+      if (state.activeView === 'account') renderAccountFavorites();
+    }
+
+    function renderWishlist() {
+      const grid = document.getElementById('wishlistGrid');
+      const empty = document.getElementById('emptyWishlistState');
+      const favPhones = SMARTPHONES.filter((p) => state.wishlist.includes(p.id));
+
+      if (favPhones.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = favPhones.map((p) => buildProductCardHTML(p)).join('');
+      }
+    }
+
+    // =========================================================================
+    // 7. КОРЗИНА (ВЫДВИЖНАЯ ПАНЕЛЬ + ПРОМОКОД SMART10 + ОФОРМЛЕНИЕ ЗАКАЗА)
+    // =========================================================================
+    function addToCart(phoneId) {
+      const phone = SMARTPHONES.find((p) => p.id === phoneId);
+      if (!phone) return;
+
+      const sel = state.cardSelections[phone.id] || { colorIdx: 0, memoryIdx: 0 };
+      const color = phone.colors[sel.colorIdx] || phone.colors[0];
+      const memory = phone.memories[sel.memoryIdx] || phone.memories[0];
+      const { current } = getPhonePrice(phone, sel.memoryIdx);
+      const cartKey = `${phone.id}__${color.name}__${memory.label}`;
+
+      const existing = state.cart.find((item) => item.cartKey === cartKey);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          cartKey,
+          phoneId: phone.id,
+          title: phone.title,
+          colorName: color.name,
+          colorHex: color.hex,
+          memoryLabel: memory.label,
+          img: color.img,
+          price: current,
+          qty: 1
+        });
+      }
+
+      saveStateToStorage();
+      updateHeaderBadges();
+      showToast(`«${phone.title} (${memory.label})» добавлен в корзину`);
+    }
+
+    function changeCartQty(cartKey, delta) {
+      state.cart = state.cart
+        .map((item) => (item.cartKey === cartKey ? { ...item, qty: item.qty + delta } : item))
+        .filter((item) => item.qty > 0);
+
+      saveStateToStorage();
+      updateHeaderBadges();
+      renderCartDrawer();
+    }
+
+    function removeFromCart(cartKey) {
+      state.cart = state.cart.filter((item) => item.cartKey !== cartKey);
+      saveStateToStorage();
+      updateHeaderBadges();
+      renderCartDrawer();
+    }
+
+    function applyPromoCode() {
+      const inp = document.getElementById('promoInput');
+      const code = (inp?.value || '').trim().toUpperCase();
+      if (code === 'SMART10') {
+        state.promoApplied = true;
+        showToast('Промокод SMART10 применён! Скидка 10%');
+      } else {
+        state.promoApplied = false;
+        showToast('Неверный промокод. Попробуйте SMART10');
+      }
+      renderCartDrawer();
+    }
+
+    function openCartDrawer() {
+      renderCartDrawer();
+      document.getElementById('cartBackdrop').classList.remove('hidden');
+      const drawer = document.getElementById('cartDrawer');
+      requestAnimationFrame(() => {
+        drawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeCartDrawer() {
+      const drawer = document.getElementById('cartDrawer');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        document.getElementById('cartBackdrop').classList.add('hidden');
+      }, 280);
+    }
+
+    function renderCartDrawer() {
+      const body = document.getElementById('cartDrawerBody');
+      const totalItems = state.cart.reduce((sum, i) => sum + i.qty, 0);
+      const subtotal = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const discount = state.promoApplied ? Math.round(subtotal * 0.1) : 0;
+      const finalTotal = Math.max(0, subtotal - discount);
+
+      document.getElementById('drawerCountBadge').textContent = `${totalItems} шт.`;
+
+      // Прогресс бесплатной доставки
+      const freeThreshold = 50000;
+      const pct = Math.min(100, Math.round((subtotal / freeThreshold) * 100));
+      document.getElementById('freeShippingBar').style.width = `${pct}%`;
+      const shipText = document.getElementById('freeShippingText');
+      if (subtotal >= freeThreshold) {
+        shipText.innerHTML = `<span class="text-emerald-600">✓ Вам доступна бесплатная доставка!</span>`;
+      } else {
+        shipText.textContent = `До бесплатной доставки: ${formatPrice(freeThreshold - subtotal)}`;
+      }
+
+      if (state.cart.length === 0) {
+        body.innerHTML = `
+          <div class="py-16 text-center space-y-3">
+            <div class="text-4xl">🛒</div>
+            <h4 class="text-[17px] font-bold text-neutral-900">Корзина пуста</h4>
+            <p class="text-[13px] text-neutral-500">Выберите смартфон в каталоге SmartUP и добавьте его в корзину.</p>
+            <button
+              type="button"
+              onclick="closeCartDrawer(); switchView('catalog');"
+              class="mt-2 smartup-btn-primary px-5 py-2.5 rounded-xl text-white text-[13px] font-bold"
+            >
+              Перейти в каталог
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const defaultName = state.currentUser?.name || '';
+      const defaultContact = state.currentUser?.phone || state.currentUser?.email || '';
+
+      body.innerHTML = `
+        <div class="space-y-3">
+          ${state.cart
+            .map(
+              (item) => `
+            <div class="p-3.5 rounded-2xl bg-[#F5F5F7] flex items-center gap-3.5">
+              <div class="w-16 h-16 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0">
+                <img
+                  src="${item.img}"
+                  alt="${item.title}"
+                  onerror="handleImgFallback(this, '${item.title}', '${item.colorHex}')"
+                  class="max-h-full w-auto object-contain"
+                />
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[14px] font-bold text-neutral-900 truncate">${item.title}</div>
+                <div class="text-[12px] text-neutral-500">${item.colorName} • ${item.memoryLabel}</div>
+                <div class="text-[14px] font-extrabold text-[#0038FF] mt-1">${formatPrice(item.price * item.qty)}</div>
+              </div>
+              <div class="flex flex-col items-end gap-2">
+                <button
+                  type="button"
+                  onclick="removeFromCart('${item.cartKey}')"
+                  class="text-[11px] text-neutral-400 hover:text-red-500"
+                  title="Удалить"
+                >
+                  ✕
+                </button>
+                <div class="flex items-center gap-1.5 bg-white rounded-lg p-1 shadow-2xs">
+                  <button
+                    type="button"
+                    onclick="changeCartQty('${item.cartKey}', -1)"
+                    class="w-6 h-6 rounded-md hover:bg-neutral-100 font-bold text-sm"
+                  >−</button>
+                  <span class="w-5 text-center text-[12px] font-bold">${item.qty}</span>
+                  <button
+                    type="button"
+                    onclick="changeCartQty('${item.cartKey}', 1)"
+                    class="w-6 h-6 rounded-md hover:bg-neutral-100 font-bold text-sm"
+                  >+</button>
+                </div>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+
+        <!-- Промокод -->
+        <div class="pt-3 border-t border-neutral-100">
+          <label class="block text-[11px] font-semibold text-neutral-500 mb-1.5">
+            Промокод (введите <span class="text-[#0038FF] font-bold">SMART10</span> для скидки 10%)
+          </label>
+          <div class="flex gap-2">
+            <input
+              id="promoInput"
+              type="text"
+              value="${state.promoApplied ? 'SMART10' : ''}"
+              placeholder="SMART10"
+              class="flex-1 px-3.5 py-2 rounded-xl bg-[#F5F5F7] text-[13px] font-bold uppercase focus:outline-none"
+            />
+            <button
+              type="button"
+              onclick="applyPromoCode()"
+              class="px-4 py-2 rounded-xl bg-neutral-900 text-white text-[12px] font-bold hover:bg-black"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+
+        <!-- Форма онлайн-оформления заказа (без адреса самовывоза) -->
+        <form onsubmit="submitOrder(event)" class="pt-3 border-t border-neutral-100 space-y-3">
+          <h4 class="text-[15px] font-bold text-neutral-900">Быстрое оформление заказа</h4>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-neutral-500 mb-1">Ваше имя *</label>
+            <input
+              id="orderNameInput"
+              type="text"
+              required
+              value="${defaultName}"
+              placeholder="Александр"
+              class="w-full px-3.5 py-2 rounded-xl bg-[#F5F5F7] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#0038FF]/30"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-neutral-500 mb-1">Telegram (@username) или Email *</label>
+            <input
+              id="orderContactInput"
+              type="text"
+              required
+              value="${defaultContact}"
+              placeholder="@username или alex@mail.ru"
+              class="w-full px-3.5 py-2 rounded-xl bg-[#F5F5F7] text-[13px] focus:outline-none focus:ring-2 focus:ring-[#0038FF]/30"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-neutral-500 mb-1">Способ доставки</label>
+            <select
+              id="orderDeliverySelect"
+              class="w-full px-3.5 py-2 rounded-xl bg-[#F5F5F7] text-[13px] font-medium focus:outline-none"
+            >
+              <option value="Курьерская доставка до двери">Курьерская доставка до двери</option>
+              <option value="Застрахованная доставка СДЭК">Застрахованная доставка СДЭК</option>
+            </select>
+          </div>
+
+          <div class="pt-2 space-y-1.5 text-[13px]">
+            <div class="flex justify-between text-neutral-500">
+              <span>Сумма товаров</span>
+              <span>${formatPrice(subtotal)}</span>
+            </div>
+            ${
+              discount > 0
+                ? `<div class="flex justify-between text-emerald-600 font-semibold">
+                    <span>Скидка SMART10 (-10%)</span>
+                    <span>-${formatPrice(discount)}</span>
+                  </div>`
+                : ''
+            }
+            <div class="flex justify-between text-neutral-500">
+              <span>Доставка</span>
+              <span class="text-emerald-600 font-semibold">${subtotal >= freeThreshold ? 'Бесплатно' : '500 ₽'}</span>
+            </div>
+            <div class="flex justify-between text-[18px] font-extrabold text-neutral-900 pt-1.5 border-t border-neutral-100">
+              <span>Итого</span>
+              <span class="text-[#0038FF]">${formatPrice(finalTotal + (subtotal >= freeThreshold ? 0 : 500))}</span>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3 rounded-xl smartup-btn-primary text-white text-[14px] font-bold"
+          >
+            Подтвердить заказ
+          </button>
+        </form>
+      `;
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      if (state.cart.length === 0) return;
+
+      const name = document.getElementById('orderNameInput').value.trim();
+      const contact = document.getElementById('orderContactInput').value.trim();
+      const delivery = document.getElementById('orderDeliverySelect').value;
+
+      const subtotal = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const discount = state.promoApplied ? Math.round(subtotal * 0.1) : 0;
+      const shipping = subtotal >= 50000 ? 0 : 500;
+      const total = subtotal - discount + shipping;
+
+      const newOrder = {
+        orderNumber: 'SU-' + Math.floor(10000 + Math.random() * 90000),
+        date: new Date().toLocaleDateString('ru-RU'),
+        customerName: name,
+        contact,
+        delivery,
+        status: 'Принят и готовится к отправке',
+        total,
+        userEmail: state.currentUser ? state.currentUser.email : null,
+        items: state.cart.map((item) => ({
+          title: item.title,
+          config: `${item.colorName}, ${item.memoryLabel}`,
+          qty: item.qty,
+          price: item.price
+        }))
+      };
+
+      state.orders.unshift(newOrder);
+      state.cart = [];
+      state.promoApplied = false;
+      saveStateToStorage();
+      updateHeaderBadges();
+      closeCartDrawer();
+
+      showToast(`Заказ ${newOrder.orderNumber} оформлен! Детали отправлены на ${contact}`);
+      if (state.currentUser) {
+        switchView('account');
+        switchAccountSubtab('orders');
+      }
+    }
+
+    // =========================================================================
+    // 8. ЛИЧНЫЙ КАБИНЕТ (РЕГИСТРАЦИЯ, ВХОД, ПРОФИЛЬ, ЗАКАЗЫ, ИЗБРАННОЕ)
+    // =========================================================================
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      const isReg = mode === 'register';
+
+      document.getElementById('authTabLogin').className = isReg
+        ? 'flex-1 py-2 rounded-full text-[13px] font-bold text-neutral-600 hover:text-black transition-all'
+        : 'flex-1 py-2 rounded-full text-[13px] font-bold bg-[#0038FF] text-white transition-all';
+
+      document.getElementById('authTabRegister').className = isReg
+        ? 'flex-1 py-2 rounded-full text-[13px] font-bold bg-[#0038FF] text-white transition-all'
+        : 'flex-1 py-2 rounded-full text-[13px] font-bold text-neutral-600 hover:text-black transition-all';
+
+      document.getElementById('authNameGroup').classList.toggle('hidden', !isReg);
+      document.getElementById('authPhoneGroup').classList.toggle('hidden', !isReg);
+      document.getElementById('authSubmitBtn').textContent = isReg
+        ? 'Зарегистрироваться'
+        : 'Войти в кабинет';
+      document.getElementById('authErrorText').classList.add('hidden');
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmailInput').value.trim().toLowerCase();
+      const password = document.getElementById('authPasswordInput').value;
+      const errEl = document.getElementById('authErrorText');
+      errEl.classList.add('hidden');
+
+      if (state.authMode === 'register') {
+        const name = document.getElementById('authNameInput').value.trim() || 'Покупатель SmartUP';
+        const phone = document.getElementById('authPhoneInput').value.trim();
+
+        if (state.users.some((u) => u.email === email)) {
+          errEl.textContent = 'Пользователь с таким Email уже зарегистрирован';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const newUser = { name, email, phone, password };
+        state.users.push(newUser);
+        state.currentUser = newUser;
+        saveStateToStorage();
+        updateHeaderBadges();
+        renderAccountView();
+        showToast(`Добро пожаловать в SMARTUP, ${name}!`);
+      } else {
+        const found = state.users.find((u) => u.email === email && u.password === password);
+        if (!found) {
+          errEl.textContent = 'Неверный Email или пароль. Если у вас нет аккаунта — выберите вкладку «Регистрация».';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        state.currentUser = found;
+        saveStateToStorage();
+        updateHeaderBadges();
+        renderAccountView();
+        showToast(`Вы вошли как ${found.name}`);
+      }
+    }
+
+    function logoutUser() {
+      state.currentUser = null;
+      saveStateToStorage();
+      updateHeaderBadges();
+      renderAccountView();
+      showToast('Вы вышли из личного кабинета');
+    }
+
+    function saveProfileChanges(e) {
+      e.preventDefault();
+      if (!state.currentUser) return;
+
+      const updated = {
+        ...state.currentUser,
+        name: document.getElementById('profileEditName').value.trim(),
+        email: document.getElementById('profileEditEmail').value.trim().toLowerCase(),
+        phone: document.getElementById('profileEditPhone').value.trim()
+      };
+
+      state.users = state.users.map((u) =>
+        u.email === state.currentUser.email ? updated : u
+      );
+      state.currentUser = updated;
+      saveStateToStorage();
+      updateHeaderBadges();
+      renderAccountView();
+      showToast('Данные профиля успешно обновлены');
+    }
+
+    function switchAccountSubtab(subtab) {
+      state.accountSubtab = subtab;
+      ['profile', 'orders', 'favorites'].forEach((t) => {
+        const btn = document.getElementById(
+          t === 'profile' ? 'lkTabProfile' : t === 'orders' ? 'lkTabOrders' : 'lkTabFavorites'
+        );
+        const panel = document.getElementById(
+          t === 'profile' ? 'lkPanelProfile' : t === 'orders' ? 'lkPanelOrders' : 'lkPanelFavorites'
+        );
+
+        const active = t === subtab;
+        btn.className = active
+          ? 'px-5 py-2 rounded-full text-[13px] font-bold bg-[#0038FF] text-white transition-all'
+          : 'px-5 py-2 rounded-full text-[13px] font-bold bg-white text-neutral-700 hover:bg-neutral-200/70 transition-all';
+        panel.classList.toggle('hidden', !active);
+      });
+
+      if (subtab === 'favorites') {
+        renderAccountFavorites();
+      }
+    }
+
+    function renderAccountFavorites() {
+      const grid = document.getElementById('lkFavoritesGrid');
+      const empty = document.getElementById('lkEmptyFavorites');
+      const favPhones = SMARTPHONES.filter((p) => state.wishlist.includes(p.id));
+
+      if (favPhones.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = favPhones.map((p) => buildProductCardHTML(p)).join('');
+      }
+    }
+
+    function renderAccountView() {
+      const authBlock = document.getElementById('authBlock');
+      const profileBlock = document.getElementById('profileBlock');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      if (!state.currentUser) {
+        authBlock.classList.remove('hidden');
+        profileBlock.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+        return;
+      }
+
+      authBlock.classList.add('hidden');
+      profileBlock.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+
+      const u = state.currentUser;
+      document.getElementById('profileAvatarLetter').textContent = (u.name || 'U')[0].toUpperCase();
+      document.getElementById('profileDisplayName').textContent = u.name || 'Покупатель SmartUP';
+      document.getElementById('profileDisplayEmail').textContent = u.email;
+      document.getElementById('profileEditName').value = u.name || '';
+      document.getElementById('profileEditEmail').value = u.email || '';
+      document.getElementById('profileEditPhone').value = u.phone || '';
+
+      const userOrders = state.orders.filter(
+        (o) => o.userEmail === u.email || o.contact.toLowerCase().includes(u.email)
+      );
+
+      document.getElementById('lkOrdersTabCount').textContent = userOrders.length;
+      document.getElementById('lkFavTabCount').textContent = state.wishlist.length;
+
+      const ordersContainer = document.getElementById('userOrdersContainer');
+      if (userOrders.length === 0) {
+        ordersContainer.innerHTML = `
+          <div class="py-8 text-center">
+            <p class="text-[14px] text-neutral-500">У вас пока нет оформленных заказов.</p>
+            <button
+              type="button"
+              onclick="switchView('catalog')"
+              class="mt-4 smartup-btn-primary px-5 py-2.5 rounded-xl text-white text-[13px] font-bold"
+            >
+              Перейти в каталог смартфонов
+            </button>
+          </div>
+        `;
+      } else {
+        ordersContainer.innerHTML = userOrders
+          .map(
+            (ord) => `
+          <div class="p-4 rounded-2xl bg-[#F5F5F7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="text-[15px] font-extrabold text-neutral-900">Заказ ${ord.orderNumber}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">
+                  ${ord.status}
+                </span>
+              </div>
+              <div class="text-[12px] text-neutral-500 mt-1">Дата: ${ord.date} • ${ord.delivery}</div>
+              <div class="text-[13px] text-neutral-800 font-medium mt-1">
+                ${ord.items.map((i) => `${i.title} (${i.config}) × ${i.qty}`).join(', ')}
+              </div>
+            </div>
+            <div class="text-[18px] font-extrabold text-[#0038FF] shrink-0">
+              ${formatPrice(ord.total)}
+            </div>
+          </div>
+        `
+          )
+          .join('');
+      }
+    }
+
+    // =========================================================================
+    // 9. ОБНОВЛЕНИЕ СЧЁТЧИКОВ В ШАПКЕ И ИНИЦИАЛИЗАЦИЯ
+    // =========================================================================
+    function updateHeaderBadges() {
+      const wishBadge = document.getElementById('wishlistBadge');
+      const cartBadge = document.getElementById('cartBadge');
+      const accDot = document.getElementById('accountStatusDot');
+      const accLabel = document.getElementById('accountNavLabel');
+
+      const wishCount = state.wishlist.length;
+      wishBadge.textContent = wishCount;
+      wishBadge.classList.toggle('hidden', wishCount === 0);
+
+      const cartCount = state.cart.reduce((sum, i) => sum + i.qty, 0);
+      cartBadge.textContent = cartCount;
+      cartBadge.classList.toggle('hidden', cartCount === 0);
+
+      if (state.currentUser) {
+        accDot.classList.remove('hidden');
+        accLabel.textContent = state.currentUser.name.split(' ')[0] || 'Кабинет';
+      } else {
+        accDot.classList.add('hidden');
+        accLabel.textContent = 'Кабинет';
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeProductModal();
+        closeCartDrawer();
+      }
+    });
+
+    // Запуск магазина
+    renderTabs();
+    renderCatalog();
+    updateHeaderBadges();
+  </script>
+</body>
+</html>
